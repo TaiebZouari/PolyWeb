@@ -19,12 +19,13 @@ export async function getPost(id) {
     return post;
 }
 
-export async function publishPost(title, content, author, category) {
+export async function publishPost(title, content, author, category, image) {
     const newPost = await POST(`${URL_POSTS}/`, {
         title: title,
         content: content,
         author: author,
         category: category,
+        image: image,
     });
 
     if (newPost.message) {
@@ -43,7 +44,7 @@ export async function addComment(postId, content, author) {
         alert(newComment.message);
     }
 
-    return !!newComment;
+    return !!newComment.id;
 }
 
 async function updateReactionsPost(postId, value) {
@@ -55,7 +56,7 @@ async function updateReactionsPost(postId, value) {
         alert(reactions.message);
     }
 
-    return !!reactions;
+    return reactions;
 }
 
 async function updateReactionsComment(postId, commentId, value) {
@@ -93,7 +94,7 @@ export async function deletePost(postId, author) {
     if (response.message) {
         alert(response.message);
     }
-    return response;
+    return !response.message;
 }
 
 export async function deleteComment(postId, commentId, author) {
@@ -105,6 +106,6 @@ export async function deleteComment(postId, commentId, author) {
         alert(response.message);
     }
 
-    return response;
+    return !response.message;
 }
 

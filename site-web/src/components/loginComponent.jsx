@@ -1,5 +1,7 @@
 import { DispatchContext, ModalContext } from '../contexts/context';
 import { useContext } from 'react';
+import { connectUser } from '../utils/user.http';
+import { Action } from '../utils/constants';
 import '../assets/css/components/loginComponent.css';
 
 const LoginComponent = () => {
@@ -7,11 +9,13 @@ const LoginComponent = () => {
     const setModal = useContext(ModalContext);
 
     const changePseudo = async (formData) => {
-        const pseudo = formData.get('pseudo');
+        const pseudo = formData.get('pseudo')?.trim();
+        if (!pseudo) return;
         // TODO : Connecter l'utilisateur et mettre à jour le pseudonyme dans l'état global
+        await connectUser(pseudo);
         dispatch({
-            type: "Action.TODO",
-            pseudo: pseudo,
+            type: Action.LOGIN,
+            pseudo,
         });
         setModal(false);
     };

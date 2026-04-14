@@ -15,7 +15,11 @@ const PostPage = () => {
     const navigate = useNavigate();
 
     async function loadPost() {
-        setPost(await getPost(postId));
+        const currentPost = await getPost(postId);
+        setPost(currentPost);
+        if (!currentPost) {
+            navigate("/");
+        }
     }
 
     // TODO : Charger la publication au chargement de la page
@@ -27,7 +31,7 @@ const PostPage = () => {
 
     useEffect(() => {
         loadPost();
-    }, []);
+    }, [postId]);
 
     let dateAffiche;
     if (post) {
@@ -72,6 +76,7 @@ const PostPage = () => {
                         <p className="post-date">{dateAffiche}</p>
                     </section>
                     <h3 className="post-title">{post.title}</h3>
+                    {post.image ? <img src={post.image} className="post-image" alt={post.title} /> : null}
                     <p className="post-content">{post.content}</p>
                     {/* TODO : Afficher le bouton de suppression seulement si l'utilisateur est l'auteur */}
                     {

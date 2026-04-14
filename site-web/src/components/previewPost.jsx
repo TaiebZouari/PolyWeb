@@ -12,15 +12,17 @@ function PreviewPost({ title, author, category, date, count, id }) {
     });
 
     // TODO : Afficher les informations du post. Ajouter la classe "own-post" seulement si l'utilisateur est l'auteur du post.
+    const postClass = pseudo && pseudo === author ? "post own-post" : "post";
+
     return (
-        <Link to={`/post/${id}`} className={"post own-post"} >
+        <Link to={`/post/${id}`} className={postClass} >
             <section className="post-info">
-                <p className="post-author">{'TODO : Author'}</p>
-                <p className="post-category">{'TODO : Category'}</p>
+                <p className="post-author">{author}</p>
+                <p className="post-category">{category}</p>
                 <p className="post-date">{dateAffiche}</p>
             </section>
-            <h3 className="post-title">{'TODO : Titre'}</h3>
-            <span className="post-comments">{'TODO : Nombre de commentaires'} commentaire(s)</span>
+            <h3 className="post-title">{title}</h3>
+            <span className="post-comments">{count} commentaire(s)</span>
         </Link>
     );
 }

@@ -11,7 +11,7 @@ class UserService {
      * TODO : Récupérer la collection des utilisateurs
      */
     get userCollection() {
-        return null;
+        return this.dbService.db.collection(DB_CONSTS.DB_COLLECTION_USERS);
     }
 
     /**
@@ -20,6 +20,10 @@ class UserService {
      * @returns {Promise<{username:string}|undefined>} - L'utilisateur créé ou undefined si déjà existant
      */
     async createUser(username) {
+        const existingUser = await this.userExists(username);
+        if (existingUser) return undefined;
+
+        await this.userCollection.insertOne({ username });
         return { username };
     }
 

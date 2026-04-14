@@ -9,7 +9,10 @@ class DatabaseService {
    */
   async populateDb(collectionName, data) {
     const collection = this.db.collection(collectionName);
-    // TODO : Vérifier si la collection est vide et la remplir avec les données fournies
+    const count = await collection.countDocuments();
+    if (count === 0) {
+      await collection.insertMany(data);
+    }
   }
 
   /**
@@ -29,9 +32,13 @@ class DatabaseService {
       this.db = this.client.db(DB_CONSTS.DB_DB);
       // eslint-disable-next-line no-console
       console.log('Successfully connected to MongoDB.');
+      return true;
     } catch (err) {
       // eslint-disable-next-line no-console
       console.error(err);
+      this.client = undefined;
+      this.db = undefined;
+      return false;
     }
   }
 }

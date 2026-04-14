@@ -1,10 +1,13 @@
 import { useParams } from "react-router";
 import "../assets/css/components/comment.css";
 import ReactionContainer from "../components/reactionContainer";
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { downvoteComment, upvoteComment } from "../utils/post.http";
+import { StateContext } from "../contexts/context";
 
 function Comment({ comment, onClick }) {
     const { postId } = useParams();
+    const { pseudo } = useContext(StateContext);
 
     const {
         author,
@@ -24,7 +27,10 @@ function Comment({ comment, onClick }) {
 
     // TODO : Afficher les réactions dans le composant ReactionContainer
     async function reactComment(reactEffect) {
-        await reactEffect(postId, id);
+        const updated = await reactEffect(postId, id);
+        if (updated?.reactions !== undefined) {
+            setShownReaction(updated.reactions);
+        }
     }
 
 
@@ -38,12 +44,16 @@ function Comment({ comment, onClick }) {
             {/* TODO : Afficher le gestionnaire de réactions */}
             <ReactionContainer
                 reactions={shownReaction}
+                upvoteCallback={() => reactComment(upvoteComment)}
+                downvoteCallback={() => reactComment(downvoteComment)}
             />
             {/* TODO : Afficher le bouton de suppression seulement si l'utilisateur est l'auteur */}
             {
-                <button className="delete-button" onClick={onClick}>
-                    <img src="../trash.svg" className="delete-icon" />
-                </button>
+                pseudo === author ? (
+                    <button className="delete-button" onClick={onClick}>
+                        <img src="../trash.svg" className="delete-icon" />
+                    </button>
+                ) : null
             }
         </div>
     );

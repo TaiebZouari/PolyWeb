@@ -45,14 +45,27 @@ class PostService {
      * @returns {Promise<{id:string, title:string, author:string, category:string, date:string, reactions:number, commentCount:number}[]>} - Toutes les publications, sans les commentaires
      */
     async getAllPosts() {
-        return [];
+        return this.postCollection.aggregate([
+            {
+                $project: {
+                    _id: 0,
+                    id: 1,
+                    title: 1,
+                    author: 1,
+                    category: 1,
+                    date: 1,
+                    reactions: 1,
+                    commentCount: { $size: "$comments" }
+                }
+            }
+        ]).toArray();
     }
 
     /**
      * TODO : Récupérer une publication par son identifiant
      */
     async getPost(id) {
-        return {};
+        return this.postCollection.findOne({ id }, { projection: { _id: 0 } });
     }
 
     /**
@@ -72,7 +85,12 @@ class PostService {
      */
     async deletePost(id, author) {
         const post = await this.getPost(id);
-        if (!post) return;
+        if (!post) return { deletedCount: 0 };
+        if (post.author !== author) {
+            throw new Error("Unauthorized: only the author can delete this post");
+        }
+
+        return this.postCollection.deleteOne({ id });
     }
 
     /**
@@ -84,6 +102,16 @@ class PostService {
     async deleteComment(postId, commentId, author) {
         const post = await this.getPost(postId);
         if (!post) return;
+        const comment = post.comments.find((currentComment) => currentComment.id === commentId);
+        if (!comment) return;
+        if (comment.author !== author) {
+            throw new Error("Unauthorized: only the author can delete this comment");
+        }
+
+        await this.postCollection.updateOne(
+            { id: postId },
+            { $pull: { comments: { id: commentId } } }
+        );
 
         return true;
     }
@@ -98,21 +126,33 @@ class PostService {
             title,
             content,
             author,
-            category
+            category,
+            image
         } = postData;
 
         // TODO : Valider les champs de la publication
+        if (!title || !content || !author || !category) return;
 
 
         // TODO : Vérifier l'absence de discussion active avec le même titre et auteur
+        const existingPost = await this.postCollection.findOne({ title, author });
+        if (existingPost) return;
 
         // TODO : Créer l'objet post avec les champs requis
         const newPost = {
             id: uuidv4(),
-            date: new Date().toISOString()
+            title,
+            content,
+            author,
+            category,
+            reactions: 0,
+            comments: [],
+            date: new Date().toISOString(),
+            image: image || ""
         };
 
         // TODO : Insérer le nouveau post dans la base de donnée
+        await this.postCollection.insertOne(newPost);
         return newPost;
     }
 
@@ -128,14 +168,24 @@ class PostService {
         } = commentData;
 
         // TODO : Valider que les informations fournies sont valides
+        const post = await this.getPost(postId);
+        if (!post) return;
 
         // TODO : Valider les champs du commentaire
+        if (!author || !content) throw new Error("Missing required fields");
         const newComment = {
             id: uuidv4(),
+            author,
+            content,
+            reactions: 0,
             date: new Date().toISOString()
         };
 
         // TODO : Insérer le nouveau commentaire dans la base de données
+        await this.postCollection.updateOne(
+            { id: postId },
+            { $push: { comments: newComment } }
+        );
 
         return newComment;
     }
@@ -149,9 +199,13 @@ class PostService {
         const post = await this.getPost(postId);
         if (!post) return;
 
-        const newValue = -1;
+        const newValue = post.reactions + value;
 
         // TODO : Mettre à jour le nombre de réactions dans la base de données
+        await this.postCollection.updateOne(
+            { id: postId },
+            { $set: { reactions: newValue } }
+        );
 
         return { postId, reactions: newValue };
     }
@@ -165,10 +219,16 @@ class PostService {
     async toggleReactionOnComment(postId, commentId, value) {
         const post = await this.getPost(postId);
         if (!post) return;
+        const comment = post.comments.find((currentComment) => currentComment.id === commentId);
+        if (!comment) return;
 
-        const newValue = -1;
+        const newValue = comment.reactions + value;
 
         // TODO : Mettre à jour le nombre de réactions dans la base de données
+        await this.postCollection.updateOne(
+            { id: postId, "comments.id": commentId },
+            { $set: { "comments.$.reactions": newValue } }
+        );
 
         return { commentId, reactions: newValue };
     }

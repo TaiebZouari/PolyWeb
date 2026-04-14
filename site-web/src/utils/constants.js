@@ -7,6 +7,7 @@ export const Action = Object.freeze({
     NEW_POST_CONTENT: Symbol("new-post-content"),
     NEW_POST_TITLE: Symbol("new-post-title"),
     NEW_POST_CATEGORY: Symbol("new-post-category"),
+    NEW_POST_IMAGE: Symbol("new-post-image"),
     RESET_NEW_POST: Symbol("reset-new-post"),
 });
 
