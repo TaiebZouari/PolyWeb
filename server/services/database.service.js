@@ -36,7 +36,6 @@ class DatabaseService {
     } catch (err) {
       // eslint-disable-next-line no-console
       console.error(err);
-      this.client = undefined;
       this.db = undefined;
       return false;
     }

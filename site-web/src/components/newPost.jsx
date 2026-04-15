@@ -26,7 +26,7 @@ const NewPost = ({ sendPost }) => {
     }
 
     return (
-        <form action={sendPost}>
+        <form onSubmit={(e) => { e.preventDefault(); sendPost(); }}>
             <h3>Créer un nouveau post</h3>
             <section>
                 <label htmlFor="title">Titre : </label>
