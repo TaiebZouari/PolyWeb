@@ -14,21 +14,26 @@ Quelques astuces :
 
 | **Exigences**                                                  | **Note** | **Points** |
 | ---------------------------------------------------------------| :------: | :--------: |
-| Code de `DatabaseService` et `UserService`                     |    0     |     1      |
-| Code de `PostService`                                          |    0     |     5      |
+| Code de `DatabaseService` et `UserService`                     |    1     |     1      |
+| Code de `PostService`                                          |    5     |     5      |
 |                                                                |          |            |
-| Code de `loginComponent.jsx` et `loginButton.jsx`              |    0     |     1      |
-| Code de `homePage.jsx`, `header.jsx` et `previewPost.jsx`      |    0     |     3      |
-| Code de `newPost.jsx`                                          |    0     |     1      |
-| Code de `reducer.js`                                           |    0     |     1      |
+| Code de `loginComponent.jsx` et `loginButton.jsx`              |    1     |     1      |
+| Code de `homePage.jsx`, `header.jsx` et `previewPost.jsx`      |    3     |     3      |
+| Code de `newPost.jsx`                                          |    1     |     1      |
+| Code de `reducer.js`                                           |    1     |     1      |
 |                                                                |          |            |
-| Code de `postPage.jsx`                                         |    0     |     3      |
-| Code de `comment.jsx` et `newComment.jsx`                      |    0     |     2      |
-| Code de `reactionContainer.jsx`                                |    0     |     1      |
+| Code de `postPage.jsx`                                         |    2,75  |     3      |
+| Code de `comment.jsx` et `newComment.jsx`                      |    2     |     2      |
+| Code de `reactionContainer.jsx`                                |    1     |     1      |
 |                                                                |          |            |
-| Qualité et clarté du code                                      |    0     |     2      |
-| Bonus                                                          |    0     |     1      |
-| **Total**                                                      |  **0**   |   **20**   |
+| Qualité et clarté du code                                      |    2     |     2      |
+| Bonus                                                          |    1     |     1      |
+| **Total**                                                      |  **20**   |   **20**   |
+
+Commentaire:
+
+postPage.jsx: Enlever un post ne change pas de page -0.25
+Bonus: Bien implémenté +1
 
 **Note** : Des points peuvent être retirés pour une mauvaise utilisation du langage JS. Par exemple : l'utilisation de `var` au lieu de `let` ou `const`.
 
